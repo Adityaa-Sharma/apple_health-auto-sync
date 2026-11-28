@@ -1,0 +1,8 @@
+.token
+pending.txt
+pending.tmp
+*.shortcut
+__pycache__/
+.admin_token
+node_modules/
+.wrangler/
