@@ -4,6 +4,24 @@ Push a step count from a computer; an iPhone shortcut picks it up and logs it in
 
 Apple has no web API for Health, so each phone does the final write itself. Background and sources: [docs/apple-health-write-steps.md](docs/apple-health-write-steps.md).
 
+## Add Steps: each person picks their own number
+
+The simplest option needs no server and no setup per person. Build it once:
+
+```sh
+python3 make_shortcut.py --ask
+```
+
+This writes `shortcuts/Add Steps.shortcut`. It asks "How many steps?" and logs the answer into Health. It contains nothing secret, so it can go to anyone: send the file, or share it from the phone as an iCloud link.
+
+To build it by hand instead, make a new shortcut called *Add Steps* with:
+
+1. **Ask for Input**: Input *Number*, prompt `How many steps?`
+2. **If**: *Provided Input* is greater than `0`.
+3. Inside the If, **Log Health Sample**: Type *Steps*, Value *Provided Input*.
+
+The rest of this README is the other option, where you push numbers to each phone.
+
 ## The parts
 
 - **`worker/`**: a Cloudflare Worker that holds a waiting total per phone.
