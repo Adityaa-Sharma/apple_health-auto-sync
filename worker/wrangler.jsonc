@@ -1,0 +1,10 @@
+{
+  "name": "health-steps",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-28",
+  "preview_urls": false,
+  // secret (wrangler secret put): ADMIN_TOKEN
+  // one Phone object per phone name holds that phone's pending total
+  "durable_objects": { "bindings": [{ "name": "PHONE", "class_name": "Phone" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Phone"] }]
+}
