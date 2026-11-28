@@ -3,9 +3,9 @@
 
     python3 make_shortcut.py <phone>
 
-Writes "Push Steps - <phone>.shortcut" next to this file. Send it to that
-phone and tap Add Shortcut. The file contains that phone's secret address, so
-give it only to the person it is for.
+Writes shortcuts/<phone>/Push Steps.shortcut. Send it to that phone and tap
+Add Shortcut. The file contains that phone's secret address, so give it only
+to the person it is for.
 """
 import plistlib
 import subprocess
@@ -88,7 +88,10 @@ def main():
         shortcut = build(cloud.phone_url(name))
     except ValueError as error:
         sys.exit(str(error))
-    out = cloud.HERE / f"Push Steps - {name}.shortcut"
+    # The phone shows the file's name as the shortcut's name, so the phone
+    # name goes in the folder and every shortcut is just "Push Steps".
+    out = cloud.HERE / "shortcuts" / name / "Push Steps.shortcut"
+    out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         unsigned = Path(tmp) / "unsigned.shortcut"
         unsigned.write_bytes(plistlib.dumps(shortcut, fmt=plistlib.FMT_BINARY))
@@ -97,7 +100,7 @@ def main():
             ["shortcuts", "sign", "--mode", "anyone", "--input", unsigned, "--output", out],
             check=True,
         )
-    print(f"Wrote {out.name}. Send it to that phone and tap Add Shortcut.")
+    print(f"Wrote {out.relative_to(cloud.HERE)}. Send it to that phone and tap Add Shortcut.")
 
 
 if __name__ == "__main__":
