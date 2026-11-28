@@ -62,6 +62,24 @@ class ShortcutTest(unittest.TestCase):
             {"OutputName": "Numbers", "OutputUUID": self.params[1]["UUID"], "Type": "ActionOutput"},
         )
 
+    def test_ask_version_asks_for_a_number_and_logs_it_as_steps(self):
+        actions = plistlib.loads(plistlib.dumps(make_shortcut.build_ask(), fmt=plistlib.FMT_BINARY))["WFWorkflowActions"]
+        params = [a["WFWorkflowActionParameters"] for a in actions]
+        self.assertEqual(kinds(actions), ["ask", "conditional", "health.quantity.log", "conditional"])
+        self.assertEqual(params[0]["WFInputType"], "Number")
+        self.assertEqual(params[1]["WFCondition"], 2)  # is greater than
+        self.assertEqual(params[1]["WFNumberValue"], "0")
+        self.assertEqual(list(references(params[1])), [params[0]["UUID"]])
+        self.assertEqual(params[1]["GroupingIdentifier"], params[3]["GroupingIdentifier"])
+        self.assertEqual(params[2]["WFQuantitySampleType"], "Steps")
+        self.assertEqual(
+            params[2]["WFQuantitySampleQuantity"]["Value"]["Magnitude"],
+            {"OutputName": "Provided Input", "OutputUUID": params[0]["UUID"], "Type": "ActionOutput"},
+        )
+
+    def test_ask_version_contacts_no_server(self):
+        self.assertNotIn("downloadurl", kinds(make_shortcut.build_ask()["WFWorkflowActions"]))
+
     def test_each_build_gets_its_own_action_ids(self):
         ids = [p["UUID"] for p in self.params]
         self.assertEqual(len(set(ids)), len(ids))
