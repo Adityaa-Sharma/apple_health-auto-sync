@@ -6,7 +6,7 @@ Apple has no web API for Health, so each phone does the final write itself. Back
 
 ## The parts
 
-- **`worker/`**: a Cloudflare Worker that holds a waiting total per phone. Deployed at `https://health-steps.adityaa.workers.dev`.
+- **`worker/`**: a Cloudflare Worker that holds a waiting total per phone.
 - **`push.py`**: adds steps to one phone's total. Needs the admin token.
 - **`make_shortcut.py`**: builds one phone's shortcut file, with that phone's own secret address inside.
 - **`cloud.py`**: the Worker's address and the token handling the two commands share.
@@ -14,18 +14,18 @@ Apple has no web API for Health, so each phone does the final write itself. Back
 ## Push steps
 
 ```sh
-python3 push.py aditya 500
+python3 push.py my-phone 500
 ```
 
-A phone name is 1 to 32 lowercase letters, digits or dashes, and exists as soon as you use it. Pushes add up until that phone collects them. The reply is the total waiting.
+A phone name is a label you choose: 1 to 32 lowercase letters, digits or dashes. It exists as soon as you use it. Pushes add up until that phone collects them. The reply is the total waiting.
 
 ## Add a phone
 
 ```sh
-python3 make_shortcut.py aditya
+python3 make_shortcut.py my-phone
 ```
 
-This writes `Push Steps - aditya.shortcut`. Send it to that phone (AirDrop, Messages, WhatsApp, Mail) and tap **Add Shortcut**. Then open it once and check three things:
+This writes `shortcuts/my-phone/Push Steps.shortcut`. On the phone the shortcut is simply called *Push Steps*; the phone name appears only inside its address. Send the file to that phone (AirDrop, Messages, WhatsApp, Mail) and tap **Add Shortcut**. Then open it once and check three things:
 
 - Log Health Sample shows Type *Steps* and Value *Numbers*.
 - The first Get Contents of URL has Method *GET*.
@@ -54,7 +54,11 @@ npx wrangler deploy
 npx wrangler secret put ADMIN_TOKEN < ../.admin_token
 ```
 
-If the Worker ends up at a different address, change `WORKER_URL` in `cloud.py`.
+Then save the address `wrangler deploy` printed, for `push.py` and `make_shortcut.py` to use. It stays out of git:
+
+```sh
+echo "https://health-steps.<your-subdomain>.workers.dev" > .worker_url
+```
 
 ## Without Cloudflare
 
