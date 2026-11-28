@@ -162,7 +162,7 @@ class WorkerTest(unittest.TestCase):
     def test_unencrypted_requests_to_the_public_address_are_refused(self):
         # The local Worker is only reachable over http, so the public address is stood in for by the Host header.
         self.push(b"500")
-        public = "health-steps.adityaa.workers.dev"
+        public = "health-steps.example.workers.dev"
         self.assertEqual(call(f"{self.phone}/pending", host=public)[0], 400)
         self.assertEqual(call(f"{self.phone}/done", b"", host=public)[0], 400)
         self.assertEqual(self.push(b"300", host=public)[0], 400)
@@ -201,6 +201,11 @@ class TokenTest(unittest.TestCase):
         # printf 'phone:alice' | openssl dgst -sha256 -hmac test-admin-token -binary | openssl base64, made URL-safe
         self.assertEqual(cloud.phone_token("alice", ADMIN), "m8oQfXg-04KOk4FMEpNq_9SH2Cgoa82WGGJGC80D0ko")
 
+    def test_no_address_is_made_until_the_worker_url_is_set(self):
+        for url in ("", "http://health-steps.example.workers.dev"):
+            with self.subTest(url=url), mock.patch.object(cloud, "WORKER_URL", url), self.assertRaises(ValueError):
+                cloud.phone_url("alice")
+
     def test_admin_token_is_created_once_private_and_reused(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cloud, "ADMIN_TOKEN_FILE", Path(tmp) / ".admin_token"):
             first = cloud.admin_token()
@@ -209,8 +214,10 @@ class TokenTest(unittest.TestCase):
             self.assertEqual(cloud.admin_token(), first)
 
     def test_phone_address_is_refused_for_a_name_the_worker_would_reject(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cloud, "ADMIN_TOKEN_FILE", Path(tmp) / ".admin_token"):
-            self.assertRegex(cloud.phone_url("alice"), r"^https://[^/]+/phones/alice/[\w-]{43}$")
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch.object(cloud, "ADMIN_TOKEN_FILE", Path(tmp) / ".admin_token"),
+              mock.patch.object(cloud, "WORKER_URL", "https://health-steps.example.workers.dev")):
+            self.assertRegex(cloud.phone_url("alice"), r"^https://health-steps\.example\.workers\.dev/phones/alice/[\w-]{43}$")
             for name in ("Alice", "a b", "", "a" * 33):
                 with self.subTest(name=name), self.assertRaises(ValueError):
                     cloud.phone_url(name)

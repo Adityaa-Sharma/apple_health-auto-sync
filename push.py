@@ -14,8 +14,12 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     name, steps = sys.argv[1:]
+    try:
+        base = cloud.worker_url()
+    except ValueError as error:
+        sys.exit(str(error))
     request = urllib.request.Request(
-        f"{cloud.WORKER_URL}/phones/{name}/steps",
+        f"{base}/phones/{name}/steps",
         data=steps.encode(),
         # Cloudflare turns away Python's default User-Agent (error 1010), so name ourselves.
         headers={"Authorization": f"Bearer {cloud.admin_token()}", "User-Agent": "health-steps-push"},

@@ -6,3 +6,5 @@ __pycache__/
 .admin_token
 node_modules/
 .wrangler/
+.worker_url
+shortcuts/

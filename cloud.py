@@ -7,9 +7,18 @@ import secrets
 from pathlib import Path
 
 HERE = Path(__file__).parent
-WORKER_URL = "https://health-steps.adityaa.workers.dev"
+# The deployed Worker's address, kept out of git: it names the Cloudflare account.
+WORKER_URL_FILE = HERE / ".worker_url"
+WORKER_URL = WORKER_URL_FILE.read_text().strip().rstrip("/") if WORKER_URL_FILE.exists() else ""
 ADMIN_TOKEN_FILE = HERE / ".admin_token"
 NAME = re.compile(r"[a-z0-9-]{1,32}")  # same rule as worker/src/index.js
+
+
+def worker_url():
+    # Same rule as the Worker: tokens travel encrypted, except to this machine for testing.
+    if not WORKER_URL.startswith(("https://", "http://127.0.0.1:")):
+        raise ValueError(f"put the Worker's https:// address in {WORKER_URL_FILE.name}")
+    return WORKER_URL
 
 
 def admin_token():
@@ -30,4 +39,4 @@ def phone_url(name):
     """The address a phone's shortcut uses, up to and including its token."""
     if not NAME.fullmatch(name):
         raise ValueError(f"phone name {name!r} must be 1-32 lowercase letters, digits or dashes")
-    return f"{WORKER_URL}/phones/{name}/{phone_token(name, admin_token())}"
+    return f"{worker_url()}/phones/{name}/{phone_token(name, admin_token())}"
